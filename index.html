@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invoice Generator</title>
+<meta name="description" content="Bikin invoice profesional dengan DP, terbilang, logo, dan QRIS. Gratis, data tersimpan di perangkatmu.">
+<meta name="theme-color" content="#2f45c5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f6;--sf:#fff;--ink:#14181f;--mute:#586271;--line:#dfe3e8;--ui:#2f45c5;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--sf:#171c24;--ink:#e9edf2;--mute:#9aa5b3;--line:#2a313c;--ui:#8c9cff;--on:#0f1318}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--line)}
+.bar h1{font-size:16px;margin:0;font-weight:800;letter-spacing:-.01em}
+.live{margin-left:auto;text-align:right;line-height:1.2}
+.live small{display:block;color:var(--mute);font-size:11.5px}
+.live b{font-size:17px;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:var(--sf);cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--mute)}
+.btn.p{background:var(--ui);border-color:var(--ui);color:var(--on)}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--ui);outline-offset:2px}
+.app{display:grid;grid-template-columns:400px 1fr;gap:28px;max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+.editor{align-self:start}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-weight:700;font-size:14px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s}
+details[open] summary:after{transform:rotate(-135deg)}
+.body{padding:0 0 14px}
+label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px;font-weight:500}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--sf)}
+textarea{resize:vertical;min-height:60px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.it{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--sf)}
+.it .r{display:grid;grid-template-columns:70px 1fr;gap:8px;margin-top:8px}
+.it .t{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:var(--mute)}
+.it .t button{border:0;background:none;color:var(--mute);cursor:pointer;text-decoration:underline;font-size:12.5px}
+.sw{display:flex;gap:8px;margin-top:4px}
+.sw input{position:absolute;opacity:0}
+.sw label{margin:0;width:28px;height:28px;border-radius:50%;background:var(--c);cursor:pointer;border:2px solid var(--sf);box-shadow:0 0 0 1px var(--line)}
+.sw input:checked+label{box-shadow:0 0 0 2px var(--ink)}
+.sw input:focus-visible+label{outline:2px solid var(--ui);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0 0;color:var(--ink);font-size:13.5px}
+.chk input{width:16px;height:16px;accent-color:var(--ui)}
+.seg{display:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.stage{min-width:0}
+.paper{background:#fff;color:#14181f;width:794px;min-height:1050px;padding:52px 56px 44px;box-shadow:0 1px 3px rgba(20,24,31,.12),0 12px 32px -12px rgba(20,24,31,.25);--a:#2f45c5;transform-origin:top left}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.brand{display:flex;gap:12px;align-items:flex-start}
+.brand img{max-height:52px;max-width:120px;object-fit:contain}
+.bn{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.sm{font-size:12px;color:#586271;white-space:pre-line}
+.ti{text-align:right}
+.ti h2{margin:0;font-size:46px;line-height:.95;letter-spacing:-.035em;font-weight:800}
+.ti div{margin-top:8px;font-size:13px;font-weight:600;color:var(--a)}
+.band{display:grid;grid-template-columns:1.15fr 1fr 1.25fr;gap:24px;margin:34px 0 28px;padding:18px 0;border-top:2px solid #14181f;border-bottom:1px solid #dfe3e8}
+.k{font-size:11.5px;color:#586271;margin-bottom:3px}
+.band b{font-size:14px}
+.due{text-align:right}
+.due .amt{font-size:27px;font-weight:800;color:var(--a);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:0 8px 8px;font-size:12px;color:#586271;font-weight:600;border-bottom:1px solid #14181f}
+td{padding:12px 8px;border-bottom:1px solid #e8ebef;vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.low{display:grid;grid-template-columns:1fr 285px;gap:30px;margin-top:20px}
+.tb{background:#f5f6f8;border-radius:8px;padding:12px 14px;margin-top:18px}
+.tb p{margin:0;font-size:13px;font-weight:600;line-height:1.45}
+.rw{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.rw.s{border-top:1px solid #14181f;margin-top:4px;padding-top:10px;font-weight:700;font-size:14px}
+.rw.m{color:#586271}
+.rw.f{color:var(--a);font-weight:800;font-size:16px}
+.fo{display:grid;grid-template-columns:1fr;gap:30px;margin-top:30px;padding-top:18px;border-top:1px solid #dfe3e8}
+.fo b{display:block;font-size:12px;margin-bottom:4px}
+.ty{margin-top:36px;font-size:12px;color:#586271}
+@media (max-width:980px){
+.app{grid-template-columns:1fr;padding:14px 14px 90px}
+.bar{padding:10px 14px}.bar .hide{display:none}
+.seg{display:flex;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;background:var(--ink);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:var(--bg);padding:8px 18px;border-radius:999px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+body[data-v=edit] .stage{display:none}body[data-v=view] .editor{display:none}}
+.sw{flex-wrap:wrap}.sw .cu{background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935);position:relative}.sw .cu input{inset:0;width:100%;height:100%;cursor:pointer}
+.err{color:#c0262d}@media (prefers-color-scheme:dark){.err{color:#ff8a8f}}
+@media (min-width:981px){.stage{position:sticky;top:68px;align-self:start;max-height:calc(100vh - 84px);overflow:auto}}
+.qr{width:150px;height:150px;object-fit:contain;display:block;margin-top:10px}
+[hidden]{display:none!important}
+.lg{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lg img{max-height:44px;max-width:90px;object-fit:contain;border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.acts .btn{flex:1;justify-content:center}
+.it .t span button{margin-left:8px}
+@media (max-width:980px){
+input[type=text],input[type=date],input[type=number],select,textarea{font-size:16px;min-height:46px}
+.btn{min-height:44px}summary{min-height:48px}.chk input{width:22px;height:22px}
+.it .t button{padding:10px 6px}.sw label{width:38px;height:38px}
+.seg{left:14px;right:14px;transform:none;bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:16px;padding:6px;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.seg button{flex:1;min-height:44px;border-radius:12px}
+.seg .go{background:var(--ui);color:var(--on)}
+.bar .btn.p{display:none}.toast{bottom:92px}}
+@media print{body{background:#fff}.bar,.editor,.seg,.toast{display:none!important}.app{display:block;padding:0}.stage{display:block!important;position:static!important;max-height:none!important;overflow:visible!important}.paper{zoom:1!important;box-shadow:none;width:auto;min-height:0}.paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}
+</style>
+</head>
+<body data-v="edit">
+<header class="bar">
+<h1>Invoice</h1>
+<div class="live"><small id="lbl">Total tagihan</small><b id="live"></b></div>
+<button class="btn hide" id="wa" type="button">Salin pesan WA</button>
+<button class="btn p" id="print" type="button"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Simpan PDF</button>
+</header>
+<main class="app">
+<form class="editor" onsubmit="return false">
+<details open><summary>Pengirim</summary><div class="body">
+<label for="f_name">Nama usaha atau nama kamu</label><input type="text" id="f_name">
+<label for="f_addr">Alamat dan kontak</label><textarea id="f_addr"></textarea>
+<label>Logo (opsional)</label>
+<div class="lg"><img id="lgp" alt="Pratinjau logo" hidden><input type="file" id="logo" accept="image/*" hidden><button class="btn" type="button" id="lgb">Pilih logo</button><button class="btn" type="button" id="lgx" hidden>Hapus logo</button></div>
+</div></details>
+<details open><summary>Klien</summary><div class="body">
+<label for="c_name">Nama klien</label><input type="text" id="c_name">
+<label for="c_addr">Alamat atau kontak</label><textarea id="c_addr"></textarea>
+</div></details>
+<details open><summary>Dokumen</summary><div class="body">
+<label for="no">Nomor invoice</label><input type="text" id="no">
+<div class="g2"><div><label for="d1">Tanggal terbit</label><input type="date" id="d1"></div><div><label for="d2">Jatuh tempo</label><input type="date" id="d2"></div></div><p class="hint err" id="dErr" hidden>Jatuh tempo lebih awal dari tanggal terbit.</p>
+<label>Warna</label>
+<div class="sw" id="sw"></div><p class="hint err" id="cw" hidden>Warna ini terlalu terang, tulisan di invoice bisa susah dibaca.</p>
+</div></details>
+<details open><summary>Item</summary><div class="body">
+<div id="items"></div>
+<button class="btn" type="button" id="add">+ Tambah item</button>
+</div></details>
+<details open><summary>Diskon, pajak, dan DP</summary><div class="body">
+<div class="g2"><div><label for="disc">Diskon (Rp)</label><input type="text" inputmode="numeric" id="disc" class="num"></div><div><label for="tax">Pajak (%)</label><input type="number" id="tax" min="0" step="0.1"></div></div>
+<label class="chk"><input type="checkbox" id="dpOn">Pakai uang muka (DP)</label>
+<div id="dpBox">
+<div class="g2"><div><label for="dpVal">Besar DP</label><input type="number" id="dpVal" min="0"></div><div><label for="dpType">Satuan</label><select id="dpType"><option value="%">Persen (%)</option><option value="rp">Rupiah (Rp)</option></select></div></div>
+<label class="chk"><input type="checkbox" id="dpPaid">DP sudah dibayar</label>
+<p class="hint">Belum dibayar: invoice menagih DP, sisanya dicantumkan. Sudah dibayar: invoice menagih sisa pelunasan.</p>
+</div>
+</div></details>
+<details open><summary>Pembayaran dan catatan</summary><div class="body">
+<label for="bank">Info pembayaran</label><textarea id="bank"></textarea>
+<label>QRIS atau gambar pembayaran (opsional)</label>
+<div class="lg"><img id="qrp" alt="Pratinjau QRIS" hidden><input type="file" id="qris" accept="image/*" hidden><button class="btn" type="button" id="qrb">Pilih QRIS</button><button class="btn" type="button" id="qrx" hidden>Hapus QRIS</button></div>
+<label for="note">Catatan</label><textarea id="note"></textarea>
+</div></details>
+<div class="acts"><button class="btn" type="button" id="wa2">Bagikan pesan</button><button class="btn" type="button" id="nw">Invoice baru</button></div>
+</form>
+<div class="stage" id="stage"><div class="paper" id="paper"></div></div>
+</main>
+<nav class="seg" aria-label="Tampilan"><button type="button" data-go="edit" aria-pressed="true">Edit</button><button type="button" data-go="view" aria-pressed="false">Pratinjau</button><button type="button" class="go" id="print2">PDF</button></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const fd=v=>v?new Date(v+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+const iso=d=>d.toISOString().slice(0,10);
+const num=s=>+String(s).replace(/\D/g,'')||0;
+const fmt=n=>n?n.toLocaleString('id-ID'):'';
+function tb(n){const s=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];n=Math.floor(n);
+if(n<12)return s[n];if(n<20)return tb(n-10)+' belas';
+if(n<100)return tb(Math.floor(n/10))+' puluh'+(n%10?' '+tb(n%10):'');
+if(n<200)return 'seratus'+(n%100?' '+tb(n%100):'');
+if(n<1e3)return tb(Math.floor(n/100))+' ratus'+(n%100?' '+tb(n%100):'');
+if(n<2e3)return 'seribu'+(n%1e3?' '+tb(n%1e3):'');
+if(n<1e6)return tb(Math.floor(n/1e3))+' ribu'+(n%1e3?' '+tb(n%1e3):'');
+if(n<1e9)return tb(Math.floor(n/1e6))+' juta'+(n%1e6?' '+tb(n%1e6):'');
+if(n<1e12)return tb(Math.floor(n/1e9))+' miliar'+(n%1e9?' '+tb(n%1e9):'');
+return tb(Math.floor(n/1e12))+' triliun'+(n%1e12?' '+tb(n%1e12):'')}
+const terbilang=n=>{const t=n<1?'nol':tb(n);return t.charAt(0).toUpperCase()+t.slice(1)+' rupiah'};
+const D={f_name:'Joanda Alfarobby',f_addr:'Jambi, Indonesia\njoanda@email.com · 0812-3456-7890',c_name:'PT Contoh Maju Jaya',c_addr:'Jl. Sudirman No. 10, Jakarta',no:'INV-2026-001',d1:iso(new Date()),d2:iso(new Date(Date.now()+12096e5)),disc:'0',tax:'0',dpOn:false,dpVal:'30',dpType:'%',dpPaid:false,bank:'Bank BCA\nNo. rek: 1234567890\na.n. Joanda Alfarobby',note:'Pembayaran paling lambat pada tanggal jatuh tempo.',col:'#2f45c5'};
+const ids=Object.keys(D).filter(k=>k!=='col');
+let items=[{d:'Pembuatan website company profile (5 halaman)',q:1,p:3500000},{d:'Setup domain dan hosting (1 tahun)',q:1,p:750000}],logo='',qris='';
+const get=i=>{const e=$(i);return e.type==='checkbox'?e.checked:e.value};
+ids.forEach(i=>{const e=$(i);e.type==='checkbox'?e.checked=D[i]:e.value=D[i]});
+let col=D.col;
+try{const s=JSON.parse(localStorage.getItem('inv2')||'null');if(s){ids.forEach(i=>{if(s.f&&s.f[i]!=null){const e=$(i);e.type==='checkbox'?e.checked=s.f[i]:e.value=s.f[i]}});if(s.items)items=s.items;logo=s.logo||'';qris=s.qris||'';col=s.col||col}}catch(e){}
+$('disc').value=fmt(num($('disc').value));
+const P=['#2f45c5','#0b6e5f','#b4232a','#7a3db8','#14181f','#c2410c','#0e7490','#be185d'];
+$('sw').innerHTML=P.map((c,i)=>`<input type="radio" name="col" id="c${i}" value="${c}" ${c===col?'checked':''}><label for="c${i}" style="--c:${c}" title="${c}"></label>`).join('')+`<label class="cu" title="Warna bebas" aria-label="Warna bebas"><input type="color" id="cc" value="${col}"></label>`;
+const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function swUI(){$('sw').querySelector('.cu').style.boxShadow=P.includes(col)?'':'0 0 0 2px var(--ink)';$('cc').value=col;$('cw').hidden=1.05/(lum(col)+.05)>=3.5}
+function drawItems(){$('items').innerHTML=items.map((it,i)=>`<div class="it"><input type="text" aria-label="Deskripsi item ${i+1}" placeholder="Deskripsi, contoh: Desain logo" value="${esc(it.d)}" data-i="${i}" data-k="d"><div class="r"><input type="number" min="0" step="any" inputmode="decimal" aria-label="Jumlah" value="${it.q}" data-i="${i}" data-k="q"><input type="text" inputmode="numeric" aria-label="Harga satuan" placeholder="Harga satuan (Rp)" value="${fmt(it.p)}" data-i="${i}" data-k="p"></div><div class="t"><span>Jumlah: <b>${rp(it.q*it.p)}</b></span><span><button type="button" data-dup="${i}">Gandakan</button><button type="button" data-del="${i}">Hapus</button></span></div></div>`).join('')}
+function calc(){const sub=items.reduce((a,b)=>a+b.q*b.p,0),disc=Math.min(num($('disc').value),sub),tp=+$('tax').value||0,tax=(sub-disc)*tp/100,tot=sub-disc+tax,on=$('dpOn').checked,v=+$('dpVal').value||0;
+const dp=on?Math.min(tot,$('dpType').value==='%'?tot*v/100:v):0,paid=on&&$('dpPaid').checked,sisa=tot-dp;
+const due=on?(paid?sisa:dp):tot;const lbl=on?(paid?'Sisa pelunasan':'DP yang harus dibayar'):'Total tagihan';
+return{sub,disc,tp,tax,tot,on,dp,paid,sisa,due,lbl,v}}
+function render(){const c=calc();$('paper').style.setProperty('--a',col);
+[['lg',logo,'logo'],['qr',qris,'QRIS']].forEach(([p,v,n])=>{$(p+'p').hidden=$(p+'x').hidden=!v;if(v)$(p+'p').src=v;$(p+'b').textContent=(v?'Ganti ':'Pilih ')+n});
+swUI();$('dErr').hidden=!($('d1').value&&$('d2').value&&$('d2').value<$('d1').value);document.title=[$('no').value,$('c_name').value].filter(Boolean).join(' - ')||'Invoice';$('live').textContent=rp(c.due);$('lbl').textContent=c.lbl;$('dpBox').style.display=c.on?'':'none';
+const dpTag=c.on?` · DP ${$('dpType').value==='%'?c.v+'%':rp(c.dp)}`:'';
+$('paper').innerHTML=`<div class="ph"><div class="brand">${logo?`<img src="${logo}" alt="">`:''}<div><div class="bn">${esc($('f_name').value)}</div><div class="sm">${esc($('f_addr').value)}</div></div></div><div class="ti"><h2>Invoice</h2><div>${esc($('no').value)}${dpTag}</div></div></div>
+<div class="band"><div><div class="k">Ditagihkan kepada</div><b>${esc($('c_name').value)}</b><div class="sm">${esc($('c_addr').value)}</div></div>
+<div><div class="k">Terbit</div><b>${fd($('d1').value)}</b><div class="k" style="margin-top:8px">Jatuh tempo</div><b>${fd($('d2').value)}</b></div>
+<div class="due"><div class="k">${c.lbl}</div><div class="amt">${rp(c.due)}</div></div></div>
+<table><thead><tr><th>Deskripsi</th><th class="n">Qty</th><th class="n">Harga</th><th class="n">Jumlah</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.d)||'-'}</td><td class="n">${i.q}</td><td class="n">${rp(i.p)}</td><td class="n">${rp(i.q*i.p)}</td></tr>`).join('')}</tbody></table>
+<div class="low"><div><div class="k">Pembayaran</div><div class="sm">${esc($('bank').value)}</div>${qris?`<img class="qr" src="${qris}" alt="QRIS">`:''}</div><div>
+<div class="rw m"><span>Subtotal</span><span>${rp(c.sub)}</span></div>
+${c.disc?`<div class="rw m"><span>Diskon</span><span>− ${rp(c.disc)}</span></div>`:''}
+${c.tp?`<div class="rw m"><span>Pajak (${c.tp}%)</span><span>${rp(c.tax)}</span></div>`:''}
+<div class="rw s"><span>Total</span><span>${rp(c.tot)}</span></div>
+${c.on?`<div class="rw m"><span>${c.paid?'DP sudah dibayar':'DP'}</span><span>${c.paid?'− ':''}${rp(c.dp)}</span></div><div class="rw m"><span>${c.paid?'Sisa':'Sisa pelunasan nanti'}</span><span>${rp(c.sisa)}</span></div>`:''}
+<div class="rw f"><span>${c.lbl}</span><span>${rp(c.due)}</span></div></div></div>
+<div class="tb"><div class="k">Terbilang</div><p>${terbilang(c.due)}</p></div>
+<div class="fo"><div><b>Catatan</b><div class="sm">${esc($('note').value)}</div></div></div>
+<div class="ty">Terima kasih atas kepercayaannya.</div>`;
+try{const f={};ids.forEach(i=>f[i]=get(i));localStorage.setItem('inv2',JSON.stringify({f,items,logo,qris,col}))}catch(e){}fit()}
+function fit(){const p=$('paper'),w=$('stage').clientWidth;p.style.zoom=w&&w<794?w/794:1}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+document.addEventListener('input',e=>{const t=e.target;
+if(t.classList.contains('num')||t.dataset.k==='p')t.value=fmt(num(t.value));
+if(t.dataset.k){const it=items[+t.dataset.i],k=t.dataset.k;it[k]=k==='d'?t.value:(k==='p'?num(t.value):(+t.value||0));if(k!=='d'){const b=t.closest('.it').querySelector('.t b');if(b)b.textContent=rp(it.q*it.p)}}
+if(t.id==='cc'){col=t.value;document.querySelectorAll('[name=col]').forEach(r=>r.checked=false)}
+if(t.name==='col')col=t.value;render()});
+document.addEventListener('click',e=>{const b=e.target;
+if(b.dataset.del!=null){items.splice(+b.dataset.del,1);drawItems();render()}
+if(b.dataset.dup!=null){items.splice(+b.dataset.dup+1,0,{...items[+b.dataset.dup]});drawItems();render()}
+if(b.dataset.go){document.body.dataset.v=b.dataset.go;scrollTo(0,0);document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));fit()}});
+$('add').onclick=()=>{items.push({d:'',q:1,p:0});drawItems();render();const l=$('items').querySelectorAll('input[data-k=d]');l[l.length-1].focus()};
+function pick(inp,p,max,set,nm){$(p+'b').onclick=()=>$(inp).click();
+$(p+'x').onclick=()=>{set('');$(inp).value='';render();toast(nm+' dihapus')};
+$(inp).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{if(!im.width){set(r.result);render();return}const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);set(c.toDataURL(f.type==='image/jpeg'?'image/jpeg':'image/png'));render()};im.src=r.result};r.readAsDataURL(f);e.target.value=''}}
+pick('logo','lg',320,v=>logo=v,'Logo');pick('qris','qr',640,v=>qris=v,'QRIS');
+$('print').onclick=$('print2').onclick=()=>window.print();
+let nwT;$('nw').onclick=()=>{const b=$('nw');if(!b.dataset.s){b.dataset.s=1;b.textContent='Yakin? Ketuk lagi';nwT=setTimeout(()=>{delete b.dataset.s;b.textContent='Invoice baru'},3000);return}
+clearTimeout(nwT);delete b.dataset.s;b.textContent='Invoice baru';
+const m=$('no').value.match(/^(.*?)(\d+)$/),nx=m?m[1]+String(+m[2]+1).padStart(m[2].length,'0'):D.no;
+ids.forEach(i=>{if(['f_name','f_addr','bank','note'].includes(i))return;const e=$(i);e.type==='checkbox'?e.checked=D[i]:e.value=D[i]});
+$('c_name').value='';$('c_addr').value='';$('no').value=nx;$('disc').value='';items=[{d:'',q:1,p:0}];drawItems();render();toast('Invoice baru siap')};
+$('wa').onclick=async()=>{const c=calc(),m=`Halo ${$('c_name').value}, berikut tagihan ${$('no').value}.\n${c.lbl}: ${rp(c.due)} (${terbilang(c.due)})\nJatuh tempo: ${fd($('d2').value)}\n\nPembayaran:\n${$('bank').value}\n\nTerima kasih.`;
+try{if(navigator.share&&matchMedia('(max-width:980px)').matches){await navigator.share({text:m});return}await navigator.clipboard.writeText(m);toast('Pesan disalin')}catch(e){if(e.name!=='AbortError')toast('Browser menolak salin otomatis')}};
+$('wa2').onclick=$('wa').onclick;
+addEventListener('resize',fit);
+drawItems();render();
+</script>
+</body>
+</html>
